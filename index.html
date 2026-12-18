@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScalperPyramid Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e5f">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A settings studio for the ScalperPyramid MetaTrader 5 scalping robot. You adjust every input with sliders, load Safe, Balanced or Bold presets, watch a risk meter and warnings update, and copy a ready .set file. Works on phone and laptop. Similar to an EA configurator or risk calculator.">
+<style>
+:root{color-scheme:light;--bg:#edf0ee;--card:#fbfcfb;--ink:#12201c;--mut:#5b6b66;--line:#d6ddd9;--acc:#0b6e5f;--acc2:#e8f3f0;--ok:#1f8a4c;--warn:#c27a00;--bad:#c4372c;--bar:#d6ddd9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1513;--card:#142019;--ink:#e6efeb;--mut:#93a8a1;--line:#24352e;--acc:#38c7a9;--acc2:#16322b;--ok:#4cc27d;--warn:#e5a93a;--bad:#ef6a5e;--bar:#24352e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1513;--card:#142019;--ink:#e6efeb;--mut:#93a8a1;--line:#24352e;--acc:#38c7a9;--acc2:#16322b;--ok:#4cc27d;--warn:#e5a93a;--bad:#ef6a5e;--bar:#24352e}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+h1{font-size:1.15rem;margin:0;flex:1 1 180px;letter-spacing:-.01em}
+h1 small{display:block;font-weight:400;color:var(--mut);font-size:.78rem}
+.bal{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mut)}
+.bal input{width:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+:root[data-theme="dark"] button,:root:not([data-theme="light"]) button{color:#05211b}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=number],select,textarea,input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:900px){main{grid-template-columns:1fr 360px;align-items:start}.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 74px)}}
+.side{display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:1rem;margin:0 0 10px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.presets button{flex:1 1 90px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--acc2);border-radius:99px;padding:2px 4px 2px 10px;font-size:.85rem;display:flex;align-items:center;gap:4px}
+.chip button{background:none;color:var(--mut);padding:0 6px}
+details{border-top:1px solid var(--line);padding:6px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.row{padding:8px 0}
+.lab{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.lab input{width:96px;text-align:right}
+.row input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{display:flex;justify-content:space-between;align-items:center}
+.row small{display:block;color:var(--mut);font-size:.8rem}
+.meter{position:relative;height:16px;border-radius:99px;background:var(--bar);margin:26px 0 34px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .2s}
+.mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.mk b{position:absolute;font-weight:500;font-size:.7rem;white-space:nowrap;color:var(--mut);left:50%;transform:translateX(-50%)}
+.mk.t b{bottom:100%}.mk.u b{top:100%}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+ul.w{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;font-size:.88rem}
+ul.w li{padding:6px 10px;border-radius:8px;background:var(--acc2);border-left:4px solid var(--ok)}
+ul.w li.w{border-color:var(--warn)}ul.w li.b{border-color:var(--bad)}
+textarea{width:100%;min-height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+ol{padding-left:18px;margin:8px 0 0;font-size:.85rem;color:var(--mut)}
+.note{font-size:.78rem;color:var(--mut);margin:10px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>ScalperPyramid Studio<small>Tune every input, check the risk, copy the settings</small></h1>
+  <label class="bal">Balance <input type="number" id="bal" min="10" step="10" value="1000" aria-label="Account balance"></label>
+  <button id="install">Add to Home screen</button>
+  <button class="ghost" id="theme" aria-label="Switch light or dark">Theme</button>
+  <p id="tip" class="note" hidden style="width:100%;margin:0">Chrome: tap the three dots, then Install app. iPhone: tap Share, then Add to Home Screen.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Start from a preset</h2>
+      <div class="presets"><button data-p="safe">Safe</button><button data-p="bal">Balanced</button><button data-p="bold">Bold</button><button class="ghost" id="reset">Reset</button></div>
+      <div class="chips" id="chips"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="pn" placeholder="Name your settings" style="flex:1;min-width:0"><button class="ghost" id="ps">Save preset</button></div>
+    </section>
+    <section id="form" style="margin-top:16px"></section>
+  </div>
+  <div class="side">
+    <section>
+      <h2>Risk at a glance</h2>
+      <div id="lvl" style="font-weight:700"></div>
+      <div class="meter" id="meter"></div>
+      <dl id="stats"></dl>
+      <ul class="w" id="warns"></ul>
+    </section>
+    <section>
+      <h2>Your .set file</h2>
+      <textarea id="out" readonly aria-label="Settings file text"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button id="copy">Copy settings</button></div>
+      <ol><li>Copy the text and paste it into Notepad. Save it as <b>mysettings.set</b>.</li><li>In MetaTrader 5, attach the robot to a chart and open the Inputs tab.</li><li>Press Load and pick your file.</li></ol>
+      <p class="note">This studio prepares settings only. It does not connect to your account or place trades.</p>
+    </section>
+  </div>
+</main>
+<script>
+const S=[
+{g:"Strategy",i:[
+{k:"InpTF",l:"Signal timeframe",t:"s",o:[["1 minute",1],["5 minutes",5],["15 minutes",15],["30 minutes",30],["1 hour",16385]],d:1,tip:"5 minutes is usually less noisy than 1 minute."},
+{k:"InpFastEMA",l:"Fast EMA",min:2,max:50,s:1,d:8},
+{k:"InpSlowEMA",l:"Slow EMA",min:5,max:200,s:1,d:21},
+{k:"InpATRPeriod",l:"ATR period",min:5,max:50,s:1,d:14},
+{k:"InpMaxSpreadATR",l:"Max spread (share of ATR)",min:.05,max:1,s:.05,d:.25,tip:"Skips trades when the spread is wide."}]},
+{g:"Sizing and scaling",i:[
+{k:"InpRiskPct",l:"Risk per position (% of balance)",min:.05,max:3,s:.05,d:.5,tip:"Lot size grows with your balance from this."},
+{k:"InpMaxLotPerTrade",l:"Max lots per position",min:.01,max:100,s:.01,d:50},
+{k:"InpAllowMinLot",l:"Use minimum lot if smaller",t:"b",d:true},
+{k:"InpMaxPositions",l:"Max open positions",min:1,max:50,s:1,d:12},
+{k:"InpMaxMarginPct",l:"Max margin use (% of equity)",min:5,max:80,s:1,d:30},
+{k:"InpAddStepATR",l:"Add a position every (ATR)",min:.1,max:2,s:.05,d:.5,tip:"Only while existing trades are in profit."},
+{k:"InpAddCooldownSec",l:"Seconds between entries",min:0,max:60,s:1,d:5}]},
+{g:"Exits",i:[
+{k:"InpSLATR",l:"Stop-loss (ATR)",min:.3,max:4,s:.1,d:1},
+{k:"InpTPATR",l:"Take-profit (ATR)",min:.5,max:8,s:.1,d:2.5},
+{k:"InpBreakEvenATR",l:"Break-even after (ATR)",min:.1,max:3,s:.05,d:.4},
+{k:"InpLockProfitATR",l:"Profit locked at break-even (ATR)",min:0,max:1,s:.05,d:.15},
+{k:"InpTrailStartATR",l:"Start trailing after (ATR)",min:.2,max:4,s:.05,d:1.2},
+{k:"InpTrailATR",l:"Trailing distance (ATR)",min:.2,max:3,s:.05,d:.8},
+{k:"InpGiveBackPct",l:"Close winner after giving back (%)",min:0,max:90,s:5,d:40,tip:"0 turns the give-back exit off."},
+{k:"InpGiveBackMinATR",l:"Give-back active after (ATR)",min:.1,max:2,s:.05,d:.4},
+{k:"InpCloseWinnersOnReversal",l:"Close winners on reversal",t:"b",d:false}]},
+{g:"Account protection",i:[
+{k:"InpBasketMaxLossPct",l:"Close all at open loss (% of balance)",min:.5,max:15,s:.5,d:3},
+{k:"InpDailyLossPct",l:"Stop for the day at loss (%)",min:1,max:25,s:.5,d:5},
+{k:"InpBasketTPPct",l:"Close all at open profit (%)",min:0,max:20,s:.5,d:0,tip:"0 means off."},
+{k:"InpEquityTargetX",l:"Account target (x starting balance)",min:0,max:10,s:.5,d:0,tip:"0 means off. The robot stops when reached."},
+{k:"InpPauseMinutesAfterLoss",l:"Pause after basket loss (min)",min:0,max:240,s:5,d:30},
+{k:"InpAllowHedge",l:"Allow buys and sells together",t:"b",d:false}]},
+{g:"Hedge burst mode",i:[
+{k:"InpHedgeMode",l:"Hedge burst mode",t:"b",d:true,tip:"Needs a hedging account."},
+{k:"InpStartBuys",l:"Starting buys",min:0,max:6,s:1,d:2},
+{k:"InpStartSells",l:"Starting sells",min:0,max:6,s:1,d:1},
+{k:"InpProbeRiskPct",l:"Risk per starting position (%)",min:.05,max:1,s:.05,d:.15},
+{k:"InpDecisionATR",l:"Move that picks the winner (ATR)",min:.2,max:2,s:.05,d:.5},
+{k:"InpBurstMax",l:"Positions added in one burst",min:1,max:20,s:1,d:6},
+{k:"InpProbeTimeoutSec",l:"Give up after (sec)",min:30,max:600,s:10,d:180},
+{k:"InpMaxTotalRiskPct",l:"Cap on total open risk (%)",min:0,max:20,s:.5,d:4,tip:"0 means no cap."}]},
+{g:"Recovery hedge",i:[
+{k:"InpRecoveryHedge",l:"Recovery hedge",t:"b",d:true,tip:"Needs a hedging account."},
+{k:"InpHedgeTriggerATR",l:"Hedge when loser is this far (ATR)",min:.2,max:2,s:.05,d:.6},
+{k:"InpHedgeRatio",l:"Hedge size (share of losing volume)",min:.1,max:1,s:.1,d:1},
+{k:"InpHedgeResolveSec",l:"Close both after (sec)",min:30,max:600,s:10,d:120},
+{k:"InpHedgeCooldownSec",l:"Wait before hedging again (sec)",min:0,max:600,s:10,d:90}]},
+{g:"General",i:[
+{k:"InpMagic",l:"Magic number",min:1,max:999999,s:1,d:777001},
+{k:"InpSlippage",l:"Max slippage (points)",min:0,max:200,s:1,d:20},
+{k:"InpPushNotify",l:"Phone push alerts",t:"b",d:true,tip:"Needs your MetaQuotes ID set in MT5 options."}]}];
+const ALL=S.flatMap(x=>x.i), $=id=>document.getElementById(id);
+const D=Object.fromEntries(ALL.map(i=>[i.k,i.d]));
+const P={safe:{InpTF:5,InpRiskPct:.25,InpMaxPositions:6,InpMaxMarginPct:20,InpBasketMaxLossPct:2,InpDailyLossPct:3,InpMaxTotalRiskPct:2,InpBurstMax:3,InpRecoveryHedge:false,InpHedgeMode:false},
+bal:{},bold:{InpRiskPct:1,InpMaxPositions:20,InpMaxMarginPct:45,InpBasketMaxLossPct:5,InpDailyLossPct:8,InpMaxTotalRiskPct:8,InpBurstMax:10,InpAddStepATR:.4}};
+let v={...D}, saved={}, bal=1000;
+try{const a=JSON.parse(localStorage.getItem("sp_v")||"null");if(a)v={...D,...a};saved=JSON.parse(localStorage.getItem("sp_saved")||"{}");bal=+localStorage.getItem("sp_bal")||1000;if(localStorage.getItem("sp_theme"))document.documentElement.dataset.theme=localStorage.getItem("sp_theme")}catch(e){}
+function persist(){try{localStorage.setItem("sp_v",JSON.stringify(v));localStorage.setItem("sp_saved",JSON.stringify(saved));localStorage.setItem("sp_bal",bal)}catch(e){}}
+function build(){
+ $("form").innerHTML=S.map((g,n)=>`<details ${n<3?"open":""}><summary>${g.g}</summary>${g.i.map(it=>{
+  const tip=it.tip?`<small>${it.tip}</small>`:"";
+  if(it.t==="b")return `<div class="row"><label class="sw"><span>${it.l}</span><input type="checkbox" data-k="${it.k}"></label>${tip}</div>`;
+  if(it.t==="s")return `<div class="row"><label class="lab"><span>${it.l}</span><select data-k="${it.k}">${it.o.map(o=>`<option value="${o[1]}">${o[0]}</option>`).join("")}</select></label>${tip}</div>`;
+  const a=`data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.s}"`;
+  return `<div class="row"><div class="lab"><span>${it.l}</span><input type="number" ${a}></div><input type="range" ${a} aria-label="${it.l}">${tip}</div>`}).join("")}</details>`).join("");
+ sync();
+}
+function sync(){
+ document.querySelectorAll("[data-k]").forEach(e=>{const x=v[e.dataset.k];if(e.type==="checkbox")e.checked=!!x;else e.value=x});
+ $("bal").value=bal;
+ $("chips").innerHTML=Object.keys(saved).map(n=>`<span class="chip"><a href="#" data-l="${n}" style="color:inherit;text-decoration:none">${n}</a><button data-d="${n}" aria-label="Delete ${n}">×</button></span>`).join("");
+ calc();
+}
+const f=(n,d=1)=>(+n).toFixed(d).replace(/\.0+$/,"").replace(/(\.\d)0$/,"$1");
+const money=p=>"$"+Math.round(bal*p/100).toLocaleString();
+function calc(){
+ const c=Math.min(v.InpMaxPositions*v.InpRiskPct, v.InpMaxTotalRiskPct>0?v.InpMaxTotalRiskPct:1e9);
+ const lim=Math.max(10,v.InpDailyLossPct*1.15,c*1.15), pc=x=>Math.min(100,x/lim*100)+"%";
+ const col=c<=2?"var(--ok)":c<=5?"var(--warn)":"var(--bad)";
+ $("lvl").innerHTML=`<span style="color:${col}">${c<=2?"Low":c<=5?"Moderate":"High"} risk</span> <span style="font-weight:400;color:var(--mut)">worst case open risk ${f(c)}% (${money(c)})</span>`;
+ $("meter").innerHTML=`<i style="width:${pc(c)};background:${col}"></i>
+ <span class="mk t" style="left:${pc(c)}"><b>Open risk</b></span>
+ <span class="mk u" style="left:${pc(v.InpBasketMaxLossPct)}"><b>Basket stop</b></span>
+ <span class="mk t" style="left:${pc(v.InpDailyLossPct)}"><b>Daily stop</b></span>`;
+ const rr=v.InpTPATR/v.InpSLATR, be=v.InpSLATR/(v.InpSLATR+v.InpTPATR)*100;
+ $("stats").innerHTML=[["Risk per position",money(v.InpRiskPct)],["Open risk cap",money(c)],["Basket stop",money(v.InpBasketMaxLossPct)],["Daily stop",money(v.InpDailyLossPct)],["Reward to risk","1 : "+f(rr,2)],["Break-even win rate",f(be,0)+"% before costs"],["Max positions",v.InpMaxPositions],["Account target",v.InpEquityTargetX>0?"$"+Math.round(bal*v.InpEquityTargetX).toLocaleString():"Off"]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+ const w=[];
+ if(v.InpRiskPct>1)w.push(["b","Risk per position above 1% can empty an account quickly."]);
+ if(c>5)w.push(["b","Open risk above 5% is aggressive. A sharp reversal could cost that much at once."]);
+ if(v.InpMaxMarginPct>40)w.push(["w","Margin use above 40% leaves little room for price swings."]);
+ if(v.InpHedgeMode||v.InpRecoveryHedge||v.InpAllowHedge)w.push(["w","Hedging features need a hedging account. On a netting account they switch off."]);
+ if(v.InpFastEMA>=v.InpSlowEMA)w.push(["b","Fast EMA should be smaller than slow EMA."]);
+ if(rr<1.2)w.push(["w","Take-profit is close to stop-loss, so the win rate must be high."]);
+ if(v.InpBasketMaxLossPct>v.InpDailyLossPct)w.push(["w","The basket stop is larger than the daily stop, so it can never trigger first."]);
+ if(v.InpEquityTargetX>=5)w.push(["w","A target of "+v.InpEquityTargetX+"x is very unlikely. Try 2x to 3x."]);
+ if(v.InpGiveBackPct>0&&v.InpGiveBackMinATR<.3)w.push(["w","Very small give-back exits can be eaten by commission."]);
+ if(!w.length)w.push(["","No warnings. Test on a demo account before going live."]);
+ $("warns").innerHTML=w.map(x=>`<li class="${x[0]}">${x[1]}</li>`).join("");
+ $("out").value="; ScalperPyramid settings\n"+ALL.map(i=>`${i.k}=${i.t==="b"?(v[i.k]?"true":"false"):v[i.k]}`).join("\n");
+ persist();
+}
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;
+ v[k]=e.target.type==="checkbox"?e.target.checked:+e.target.value;
+ document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{if(x!==e.target&&x.type!=="checkbox")x.value=v[k]});calc()});
+$("bal").oninput=e=>{bal=Math.max(10,+e.target.value||1000);calc()};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{v={...D,...P[b.dataset.p]};sync()});
+$("reset").onclick=()=>{v={...D};sync()};
+$("ps").onclick=()=>{const n=$("pn").value.trim();if(!n)return $("pn").focus();saved[n]={...v};$("pn").value="";sync()};
+$("chips").onclick=e=>{e.preventDefault();const l=e.target.dataset.l,d=e.target.dataset.d;if(l){v={...D,...saved[l]};sync()}if(d){delete saved[d];sync()}};
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("sp_theme",r.dataset.theme)}catch(e){}};
+$("copy").onclick=async()=>{const t=$("out");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy settings",1500)};
+let dp=null;const ib=$("install");
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)ib.hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
+addEventListener("appinstalled",()=>{ib.hidden=true});
+ib.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null}else{$("tip").hidden=false}};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+build();
+</script>
+</body>
+</html>
